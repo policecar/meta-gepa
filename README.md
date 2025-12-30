@@ -2,6 +2,14 @@
 
 Meta-GEPA provides enhanced instruction proposers for [DSPy's GEPA optimizer](https://dspy.ai/api/optimizers/GEPA) that leverage advanced prompt engineering techniques to generate better instructions during optimization.
 
+## Two Approaches
+
+### 1. Hand-Crafted Templates
+Pre-optimized prompt templates designed with prompt engineering best practices.
+
+### 2. Meta-Optimization (GEPA optimizing GEPA)
+Use GEPA itself to optimize its own proposer template! This is a principled, data-driven approach where GEPA's reflective optimization is applied to the proposer prompt.
+
 ## Why Meta-GEPA?
 
 GEPA (Genetic-Pareto optimization) is a powerful prompt optimizer that uses LLM reflection to evolve better prompts. However, the default instruction proposer uses a relatively simple prompt template. Meta-GEPA improves this with:
@@ -131,6 +139,86 @@ Your instruction must NOT:
 - Omit critical domain knowledge
 ```
 
+## Meta-Optimization: GEPA Optimizing Itself
+
+The most principled approach is to use GEPA to optimize its own proposer template. This treats the proposer as a DSPy module and uses GEPA's reflective optimization on it.
+
+```python
+from meta_gepa import MetaGEPA, run_meta_optimization
+
+# Define your task
+class MyTask(dspy.Module):
+    def __init__(self):
+        self.predict = dspy.ChainOfThought("input -> output")
+    def forward(self, input):
+        return self.predict(input=input)
+
+# Run meta-optimization
+optimized_template, history = run_meta_optimization(
+    task_program=MyTask(),
+    task_metric=your_metric,
+    task_trainset=your_trainset,
+    num_meta_iterations=5,
+)
+
+# Use the optimized template
+proposer = OptimizedInstructionProposer(prompt_template=optimized_template)
+```
+
+### How Meta-Optimization Works
+
+1. **Proposer as Module**: The instruction proposer is treated as a DSPy module with signature `(current_instruction, execution_traces) -> proposed_instruction`
+
+2. **Nested Evaluation**: The metric evaluates whether proposed instructions actually improve the target task:
+   - Take the proposed instruction
+   - Apply it to the task program
+   - Measure improvement on evaluation examples
+
+3. **GEPA on Proposer**: GEPA optimizes the proposer's instructions using the same reflective evolution it uses for other tasks
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Meta-Optimization Loop                    │
+├─────────────────────────────────────────────────────────────┤
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐  │
+│  │   Proposer   │───>│  Proposed    │───>│   Evaluate   │  │
+│  │   Template   │    │  Instruction │    │   on Task    │  │
+│  └──────────────┘    └──────────────┘    └──────────────┘  │
+│         ▲                                       │           │
+│         │              ┌──────────────┐         │           │
+│         └──────────────│    GEPA      │<────────┘           │
+│                        │   Reflect    │                     │
+│                        └──────────────┘                     │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### MetaGEPA Class
+
+For more control, use the `MetaGEPA` class directly:
+
+```python
+from meta_gepa import MetaGEPA
+
+meta = MetaGEPA(
+    task_program=MyTask(),
+    task_metric=my_metric,
+    task_eval_set=eval_examples,
+    reflection_lm=dspy.LM("openai/gpt-4o"),  # Strong model for meta-reflection
+)
+
+# Create training data from optimization logs
+proposer_trainset = meta.create_proposer_trainset(optimization_logs)
+
+# Run meta-optimization
+optimized_proposer = meta.optimize(
+    proposer_trainset=proposer_trainset,
+    num_iterations=5,
+)
+
+# Extract the optimized template
+template = meta.extract_optimized_template(optimized_proposer)
+```
+
 ## Custom Configuration
 
 ```python
@@ -174,6 +262,35 @@ Factory function to create proposers with predefined templates.
 - `CHAIN_OF_THOUGHT_PROMPT_TEMPLATE` - Step-by-step reasoning
 - `STRUCTURED_REFLECTION_TEMPLATE` - Table-based tracking
 - `MINIMAL_EFFECTIVE_TEMPLATE` - Minimal overhead
+- `DEFAULT_GEPA_PROPOSER_TEMPLATE` - The original GEPA template (for comparison)
+
+### `MetaGEPA`
+
+Class for meta-optimizing GEPA's proposer template.
+
+**Parameters:**
+- `task_program` - DSPy program for the target task
+- `task_metric` - Evaluation metric for the task
+- `task_eval_set` - Evaluation examples
+- `reflection_lm` - LM to use for meta-optimization
+
+**Methods:**
+- `optimize(proposer_trainset, num_iterations)` - Run meta-optimization
+- `create_proposer_trainset(optimization_logs)` - Create training data
+- `extract_optimized_template(optimized_proposer)` - Extract the template
+
+### `run_meta_optimization(...)`
+
+Convenience function for end-to-end meta-optimization.
+
+**Parameters:**
+- `task_program` - DSPy program for the target task
+- `task_metric` - Evaluation metric
+- `task_trainset` - Training examples
+- `num_meta_iterations` - Number of iterations (default: 5)
+- `verbose` - Print progress (default: True)
+
+**Returns:** `(optimized_template, history)`
 
 ## Contributing
 
