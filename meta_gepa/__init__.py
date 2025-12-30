@@ -29,6 +29,21 @@ from .meta_optimizer import (
     DEFAULT_GEPA_PROPOSER_TEMPLATE,
 )
 
+from .optimize_proposer import (
+    run_meta_optimization_on_benchmarks,
+    save_optimized_template,
+    load_optimized_template,
+    get_cached_proposer,
+    has_cached_template,
+)
+
+from .benchmarks import (
+    get_all_benchmarks,
+    get_benchmark_by_name,
+    collect_all_traces,
+    BenchmarkTask,
+)
+
 __version__ = "0.1.0"
 __all__ = [
     # Hand-crafted proposers
@@ -47,4 +62,15 @@ __all__ = [
     "create_meta_gepa_program",
     "format_traces_for_proposer",
     "DEFAULT_GEPA_PROPOSER_TEMPLATE",
+    # Benchmark runner
+    "run_meta_optimization_on_benchmarks",
+    "save_optimized_template",
+    "load_optimized_template",
+    "get_cached_proposer",
+    "has_cached_template",
+    # Benchmarks
+    "get_all_benchmarks",
+    "get_benchmark_by_name",
+    "collect_all_traces",
+    "BenchmarkTask",
 ]

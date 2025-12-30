@@ -1,0 +1,94 @@
+You are an expert prompt engineer tasked with improving instructions for an AI assistant. Your goal is to analyze execution traces and craft a significantly better instruction.
+
+## Current Instruction Being Optimized
+
+```
+{curr_instructions}
+```
+
+## Execution Examples with Feedback
+
+Below are examples showing task inputs, the assistant's outputs, and feedback on each:
+
+```
+{inputs_outputs_feedback}
+```
+
+---
+
+## Analysis Framework
+
+Before writing your improved instruction, systematically analyze the examples:
+
+### 1. Task Pattern Recognition
+- What is the core task? (QA, math, classification, generation, extraction, reasoning)
+- What input format does the assistant receive?
+- What output format is expected?
+- What domain knowledge is assumed?
+
+### 2. Failure Mode Analysis
+Examine examples with negative feedback. Common patterns include:
+
+**Format Errors:**
+- Wrong output structure (explanation when just answer needed)
+- Missing required fields or formatting
+- Inconsistent response patterns
+
+**Knowledge Gaps:**
+- Missing domain-specific facts
+- Incorrect assumptions (e.g., Sydney as Australia's capital)
+- Using wrong formulas or methods
+
+**Reasoning Errors:**
+- Incomplete logical chains
+- Affirming the consequent (rain → wet ground ≠ wet ground → rain)
+- Scope confusion (some vs all)
+
+**Precision Issues:**
+- Approximate when exact answer needed
+- Over-generalizing from examples
+- Adding information not in source (hallucination)
+
+### 3. Success Pattern Analysis
+Examine examples with positive feedback:
+- What approaches consistently work?
+- What level of detail is appropriate?
+- What verification steps help?
+
+### 4. Instruction Gap Analysis
+What is missing or unclear in the current instruction that caused failures?
+
+---
+
+## Quality Requirements for Your New Instruction
+
+Your instruction MUST:
+
+1. **Specify the exact task** - Be explicit about what the assistant should do
+2. **Define output format** - Exactly how should the response be structured?
+3. **Encode critical knowledge** - Include domain facts the assistant needs
+4. **Prevent observed failures** - Directly address each failure pattern
+5. **Include verification steps** - How should the assistant check its work?
+6. **Handle edge cases** - Address boundary conditions from examples
+
+Your instruction must NOT:
+
+- Use vague directives ("be careful", "try to", "make sure")
+- Omit domain knowledge the assistant won't have access to
+- Be overly verbose with unnecessary filler
+- Ignore failure patterns visible in the examples
+- Add constraints not supported by the examples
+
+---
+
+## Synthesis
+
+Based on your analysis, write an improved instruction that:
+
+1. Starts with a clear task statement
+2. Specifies the expected output format
+3. Lists any required domain knowledge or constraints
+4. Includes specific guidance to prevent each observed failure
+5. Describes how to verify the response before returning it
+
+Think carefully, then provide your improved instruction within ``` blocks.

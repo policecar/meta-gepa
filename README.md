@@ -38,16 +38,16 @@ pip install -e .
 
 ## Quick Start
 
+### Use the Pre-Optimized Template (Recommended)
+
+A template optimized on diverse benchmarks is included and ready to use:
+
 ```python
 import dspy
-from meta_gepa import OptimizedInstructionProposer
+from meta_gepa import get_cached_proposer
 
-# Configure DSPy
-lm = dspy.LM("openai/gpt-4o-mini")
-dspy.configure(lm=lm)
-
-# Create the optimized proposer
-proposer = OptimizedInstructionProposer()
+# Get the pre-optimized proposer
+proposer, metadata = get_cached_proposer()
 
 # Use with GEPA
 optimizer = dspy.GEPA(
@@ -57,6 +57,34 @@ optimizer = dspy.GEPA(
 )
 
 optimized_program = optimizer.compile(your_program, trainset=trainset)
+```
+
+### Run Your Own Meta-Optimization (Monthly)
+
+For best results on your specific tasks, run meta-optimization periodically:
+
+```bash
+# Run meta-optimization on 7 diverse benchmarks
+python -m meta_gepa.optimize_proposer --iterations 5
+
+# Or with a stronger model
+python -m meta_gepa.optimize_proposer --model openai/gpt-4o --iterations 10
+```
+
+The optimized template is cached and automatically used by `get_cached_proposer()`.
+
+### Manual Template Selection
+
+You can also use any of the hand-crafted templates:
+
+```python
+from meta_gepa import OptimizedInstructionProposer, create_proposer
+
+# Use the comprehensive template
+proposer = OptimizedInstructionProposer()
+
+# Or a specific variant
+proposer = create_proposer("concise")  # Faster, less tokens
 ```
 
 ## Template Variants
